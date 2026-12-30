@@ -2,6 +2,7 @@
 // e devolve JSON. A IA é a Claude (ANTHROPIC_API_KEY) ou, sem ela, o Gemini (GEMINI_API_KEY).
 // As chaves ficam no Supabase (Secrets), nunca no site.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_PUBLICA } from "../_shared/chaves.ts";
 import { servir } from "../_shared/cors.ts";
 import { pedirIA, limiteDiario } from "../_shared/ia.ts";
 
@@ -29,7 +30,7 @@ servir(async (req) => {
 
   // só utilizadores ligados e com email autorizado na casa
   const auth = req.headers.get("Authorization") ?? "";
-  const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const supa = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE_PUBLICA, {
     global: { headers: { Authorization: auth } },
   });
   const { data: { user } } = await supa.auth.getUser();

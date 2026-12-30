@@ -6,6 +6,7 @@
 //                  e guarda o resultado na linha "lojas" da tabela precos (que a app lê)
 // Respeita os robots.txt das lojas: não usa pesquisa interna, paginação (?start, ?sz) nem ordenação (?srule).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_SECRETA } from "../_shared/chaves.ts";
 
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; AmaeQueSabe/1.0; uso familiar, leitura semanal lenta)", "Accept-Language": "pt-PT,pt;q=0.9" };
 const DOMINIOS: Record<string, string> = { continente: "www.continente.pt", auchan: "www.auchan.pt", pingodoce: "www.pingodoce.pt" };
@@ -190,7 +191,7 @@ const palavrasDe = (nome: string) => norm(nome.replace(/\(.*?\)/g, " ")).split("
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "método" }, 405);
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE_SECRETA);
   // chave guardada na tabela privada agente_config (sem acesso pela API pública)
   const { data: cfg } = await db.from("agente_config").select("valor").eq("chave", "segredo").maybeSingle();
   if (!cfg?.valor || req.headers.get("x-agente") !== cfg.valor) return json({ erro: "não autorizado" }, 401);

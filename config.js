@@ -1,6 +1,7 @@
-/* Configuração da ligação ao Supabase. A chave "anon" é pública por desenho:
-   a segurança está nas regras (RLS) da base de dados, definidas em supabase-schema.sql. */
+/* Configuração da ligação ao Supabase. Esta chave é pública por desenho (sb_publishable_…):
+   a segurança está nas regras (RLS) da base de dados, definidas em supabase-schema.sql.
+   Desde 30 dez 2026 é a chave nova: a antiga ("anon", começava por eyJ) acaba no início de 2027. */
 window.BC_CONFIG = {
   SUPABASE_URL: 'https://jaszwfxzevyqtkhmjxci.supabase.co',
-  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imphc3p3Znh6ZXZ5cXRraG1qeGNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MzA4OTMsImV4cCI6MjEwODEwNjg5M30.42t3n6XPX0jGUJlL2GJatEgWgzcJExPNZLGeEoU2Ezc'
+  SUPABASE_ANON_KEY: 'sb_publishable_BmJpfnjT4tseEx2NcLrQQw_0I-FFuMt'
 };

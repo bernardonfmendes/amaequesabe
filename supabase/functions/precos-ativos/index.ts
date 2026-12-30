@@ -3,6 +3,7 @@
 // e guarda-a na linha "ativos" da tabela public.precos. Corre uma vez por semana (pg_cron).
 // Faz no máximo um pedido ao Ativos.pt a cada 20 horas, mesmo que seja chamada mais vezes.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_SECRETA } from "../_shared/chaves.ts";
 
 const FONTE = "https://www.ativos.pt/cabaz-alimentar/produtos";
 const LOJAS: Record<string, string> = { "continente": "continente", "pingo doce": "pingodoce", "auchan": "auchan" };
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
   let forcar = false;
   try { forcar = !!(await req.json())?.forcar; } catch { /* sem corpo */ }
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE_SECRETA);
   const { data: atual } = await admin.from("precos").select("saved_at,state").eq("id", "ativos").maybeSingle();
   const passou = Date.now() - Number(atual?.saved_at || 0);
   if (atual && passou < (forcar ? INTERVALO_FORCADO_MS : INTERVALO_MS)) {
