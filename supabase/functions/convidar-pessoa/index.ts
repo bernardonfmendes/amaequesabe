@@ -3,9 +3,10 @@
 // - Quem pede com sessão e é administrador de uma casa: a pessoa entra nessa casa, até 3 pessoas por casa.
 // Em qualquer caso: o email fica autorizado (allowed_emails) e chega um email para criar/definir a palavra-passe.
 // Limites contra abusos: por email, por quem convida e no total de pedidos sem sessão.
-// Usa a SERVICE_ROLE_KEY que o Supabase já põe disponível nas Edge Functions (nunca vai para o browser).
+// Usa a chave secreta que o Supabase já põe disponível nas Edge Functions (nunca vai para o browser).
 // Deploy com verify_jwt = false (quem pede pode não ter conta).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_PUBLICA, CHAVE_SECRETA } from "../_shared/chaves.ts";
 import { servir, appUrl } from "../_shared/cors.ts";
 
 const MAX_PESSOAS = 3;
@@ -30,7 +31,7 @@ servir(async (req) => {
   }
 
   const url = Deno.env.get("SUPABASE_URL")!;
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const admin = createClient(url, CHAVE_SECRETA, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
@@ -93,7 +94,7 @@ servir(async (req) => {
   if (erroConvite) {
     const m = erroConvite.message || "";
     if (/already|registered|exists/i.test(m)) {
-      const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      const anon = createClient(url, CHAVE_PUBLICA, {
         auth: { autoRefreshToken: false, persistSession: false },
       });
       await anon.auth.resetPasswordForEmail(email, { redirectTo: APP_URL });

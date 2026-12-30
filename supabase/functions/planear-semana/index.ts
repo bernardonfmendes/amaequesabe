@@ -2,6 +2,7 @@
 // Só pode escolher entre as opções que a app já validou para cada refeição (opcoes), por isso
 // não inventa receitas nem põe pratos onde não cabem. A chave (ANTHROPIC_API_KEY ou GEMINI_API_KEY) fica nos Secrets.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_PUBLICA } from "../_shared/chaves.ts";
 import { servir } from "../_shared/cors.ts";
 import { pedirTextoIA, limiteDiario } from "../_shared/ia.ts";
 
@@ -35,7 +36,7 @@ servir(async (req) => {
 
   // só utilizadores ligados e com email autorizado na casa
   const auth = req.headers.get("Authorization") ?? "";
-  const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const supa = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE_PUBLICA, {
     global: { headers: { Authorization: auth } },
   });
   const { data: { user } } = await supa.auth.getUser();

@@ -7,7 +7,7 @@ Corre em GitHub Pages e guarda os dados no Supabase. Sem ligação, funciona só
 
 - `src/` — código-fonte, dividido por módulos (dados, nutrição, lógica, interface).
 - `build.sh` — junta `src/` em `app.bundle.js` e gera `index.html`. Correr sempre depois de editar `src/`.
-- `config.js` — URL do projeto Supabase e chave **anon** (pública; a segurança está nas regras RLS).
+- `config.js` — URL do projeto Supabase e chave **pública** (`sb_publishable_…`; a segurança está nas regras RLS).
 - `supabase-schema.sql` — tabelas `allowed_emails` e `casa`, regras de acesso e publicação em tempo real.
 - `tests/` — testes de lógica (Node) e um teste de fumo de navegador (Playwright, 400 px).
 

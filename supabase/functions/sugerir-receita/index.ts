@@ -2,6 +2,7 @@
 // escolhida) e/ou do que a pessoa escreve que tem em casa ("despensa"), pede à IA (Claude ou Gemini) uma receita original
 // que caiba no custo. A chave (ANTHROPIC_API_KEY ou GEMINI_API_KEY) fica no Supabase (Secrets).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { CHAVE_PUBLICA } from "../_shared/chaves.ts";
 import { servir } from "../_shared/cors.ts";
 import { pedirTextoIA, limiteDiario } from "../_shared/ia.ts";
 
@@ -43,7 +44,7 @@ servir(async (req) => {
 
   // só utilizadores ligados e com email autorizado na casa
   const auth = req.headers.get("Authorization") ?? "";
-  const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const supa = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE_PUBLICA, {
     global: { headers: { Authorization: auth } },
   });
   const { data: { user } } = await supa.auth.getUser();

@@ -38,13 +38,14 @@ O dono quer **comercializá-la**: plano grátis mais plano pago, em que a IA e a
 ```
 index.html          página, CSS e ordem dos scripts (com ?v=NN para limpar a cache)
 atualizar.js        aviso de "versão nova" (compara APP_VERSION com version.json)
-config.js           URL do Supabase e chave PÚBLICA anon (é a única chave que pode ir para o site)
+config.js           URL do Supabase e chave PÚBLICA, sb_publishable_… (é a única chave que pode ir para o site)
 app.bundle.js       toda a app
 version.json        {"versao": NN}
 vercel.json         cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, etc.)
 .vercelignore       supabase/, README, etc. não são publicados no Vercel
 supabase/functions/ código das Edge Functions (a fonte é este repositório)
 supabase/functions/_shared/ia.ts    pedirIA(): usa a Claude se existir ANTHROPIC_API_KEY, senão o Gemini; limiteDiario()
+supabase/functions/_shared/chaves.ts  CHAVE_PUBLICA e CHAVE_SECRETA: as chaves novas da Supabase, tal como ela as entrega às funções
 supabase/functions/_shared/cors.ts  servir(): CORS por origem (github.io e vercel.app; mais origens no segredo APP_ORIGENS)
 supabase/agente/    regras do agente de preços (regras.py gera o SQL de ingredientes_agente) e o seu README
 ```
@@ -112,7 +113,7 @@ Todas as tabelas têm RLS ligado. As tabelas internas não têm políticas e o a
 | `precos-ativos` | sim | — | |
 | `diag-lojas` | sim | — | desativada (responde 410); pode ser apagada no painel |
 
-**Para publicar uma função:** usa a ferramenta MCP `deploy_edge_function` com `index.ts` e os ficheiros partilhados que usa, com os nomes `../_shared/ia.ts` e `../_shared/cors.ts`. Depois confirma que arranca com `net.http_post` a partir do SQL: sem sessão tem de responder 401 "sem sessão".
+**Para publicar uma função:** usa a ferramenta MCP `deploy_edge_function` com `index.ts` e os ficheiros partilhados que usa, com os nomes `../_shared/chaves.ts` (todas), `../_shared/ia.ts` e `../_shared/cors.ts`. Depois confirma que arranca com `net.http_post` a partir do SQL: sem sessão tem de responder 401 "sem sessão".
 
 **Segredos no Supabase:**
 - `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_RESERVA`.
@@ -145,7 +146,8 @@ O dono autorizou publicar diretamente ("podes colocar tu").
 
 ## 8. Regras de segurança que não se quebram
 
-- No site só pode ir a chave pública anon do Supabase. Nunca a service_role.
+- No site só pode ir a chave pública do Supabase (`sb_publishable_…`). Nunca a secreta (`sb_secret_…`).
+- Só chaves novas: as antigas (`anon` e `service_role`, começam por `eyJ`) acabam no início de 2027 e saíram daqui a 30 de dezembro de 2026. Não voltar a usá-las, nem nas funções (`_shared/chaves.ts`), nem nos relógios (`supabase/migrations/chaves_novas.sql`). As novas não são JWT: vão no cabeçalho `apikey`.
 - As chaves de IA (Gemini e Anthropic) só podem existir nos Secrets do Supabase: nunca no site, no repositório ou na conversa.
 - Não crias contas falsas nem te fazes passar por utilizadores para recolher dados.
 - Respeitas o robots.txt das lojas.
